@@ -1,0 +1,28 @@
+command: ['python', 'app.py']
+
+env:
+  # --- Pattern 1: Direct boto3 access via secrets ---
+  # Add these as "Databricks secret" resources in the App UI:
+  #   Resource key: aws-access-key-id       -> Secret scope: <your-scope>, Secret key: access-key-id
+  #   Resource key: aws-secret-access-key   -> Secret scope: <your-scope>, Secret key: secret-access-key
+  #   Permission: READ
+  - name: AWS_ACCESS_KEY_ID
+    valueFrom: aws-access-key-id
+  - name: AWS_SECRET_ACCESS_KEY
+    valueFrom: aws-secret-access-key
+
+  # Static config (change to match your AWS setup)
+  - name: AWS_DEFAULT_REGION
+    value: 'eu-west-2'
+  - name: BEDROCK_MODEL_ID
+    value: 'anthropic.claude-sonnet-4-20250514-v1:0'
+  - name: S3_BUCKET_NAME
+    value: 'my-agent-data'
+
+  # --- Pattern 2: Model Serving gateway ---
+  # Add a "Model serving endpoint" resource in the App UI:
+  #   Resource key: serving-endpoint
+  #   Endpoint name: <your-endpoint-name> (the external model endpoint you create)
+  #   Permission: CAN_QUERY
+  - name: SERVING_ENDPOINT_NAME
+    value: 'bedrock-claude'
